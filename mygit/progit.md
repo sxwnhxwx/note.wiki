@@ -328,9 +328,184 @@ git log常用选项
 
 ##### 2.4 撤消操作
 
-有时候我们提交完了才发现漏掉了几个文件没有添加，或者提交信息写错了
+有时候我们提交完了才发现**漏掉了几个文**件没有添加，或者**提交信息写错**了
 
 ```
 $ git commit --amend
 ```
+
+这个命令会将暂存区中的文件提交
+
+```
+$ git commit -m 'initial commit'
+$ git add forgotten_file
+$ git commit --amend
+```
+
+最终你只会有一个提交——第二次提交将代替第一次提交的结果
+
+- 取消暂存的文件
+
+  当不小心将所有文件add到暂存区，但有文件不希望加入进去时，使用以下命令 
+
+  ```
+  $ git reset HEAD CONTRIBUTING.md
+  ```
+
+- 撤消对文件的修改
+
+  ```
+  $ git checkout -- CONTRIBUTING.md  //危险命令
+  ```
+
+##### 2.5 远程仓库的使用
+
+- 查看远程仓库
+
+  ```
+  $ git remote
+  origin
+  ```
+
+  ```
+  $ git remote -v
+  origin  https://github.com/sxwnhxwx/note.git (fetch)
+  origin  https://github.com/sxwnhxwx/note.git (push)
+  ```
+
+- 添加远程仓库
+
+  ```
+   git remote add <shortname> <url>
+  ```
+
+- 从远程仓库中抓取与拉取
+
+  ```
+  $ git fetch [remote-name] //可以是简写shortname
+  ```
+
+  如果你使用 clone 命令克隆了一个仓库，命令会自动将其添加为远程仓库并默认以 “origin” 为简写。 所以，git fetch origin 会抓取克隆（或上一次抓取）后新推送的所有工作。 必须注意 git fetch 命令会将数据拉取到你的本地仓库——它并不会自动合并或修改你当前的工作。 当准备好时你必须手动将其合并入你的工作。
+
+- 推送到远程仓库
+
+  ```
+  git push [remote-name] [branchname]
+  $ git push origin master
+  ```
+
+  只有当你有所克隆服务器的写入权限，并且之前没有人推送过时，这条命令才能生效。 当你和其他人在同一时间克隆，他们先推送到上游然后你再推送到上游，你的推送就会毫无疑问地被拒绝。 你必须先将他们的工作拉取下来并将其合并进你的工作后才能推送。
+
+- 查看某个远程仓库
+
+  ```
+  git remote show [remote-name]
+  ```
+
+- 远程仓库的移除与重命名
+
+  ```
+  //将pb修改为paul
+  $ git remote rename pb paul
+  $ git remote
+  origin
+  paul
+  ```
+
+  ```
+  //移除仓库
+  $ git remote rm paul
+  $ git remote
+  origin
+  ```
+
+##### 2.6 打标签
+
+- 列出标签
+
+  ```
+  $ git tag
+  v0.1
+  v1.3
+  ```
+
+  过滤
+
+  ```
+  $ git tag -l 'v1.8.5*'
+  v1.8.5
+  v1.8.5-rc0
+  ```
+
+- 创建标签
+
+  Git 使用两种主要类型的标签：轻量标签（lightweight）与附注标签（annotated）。
+
+  一个轻量标签很像一个不会改变的分支——它只是一个特定提交的引用。
+
+  然而，附注标签是存储在 Git 数据库中的一个完整对象。 它们是可以被校验的；其中包含打标签者的名字、电子邮件地址、日期时间；还有一个标签信息；并且可以使用 GNU Privacy Guard （GPG）签名与验证。 通**常建议创建附注标签，这样你可以拥有以上所有信息**；但是如果你只是想用一个临时的标签，或者因为某些原因不想要保存那些信息，轻量标签也是可用的。
+
+- 附注标签
+
+  ```
+  $ git tag -a v1.4 -m "my version 1.4"
+  $ git tag
+  v0.1
+  v1.3
+  v1.4
+  ```
+
+  ```
+  $ git show v1.4
+  ```
+
+- 轻量标签
+
+  不需要使用 -a、-s 或 -m 选项，只需要提供标签名字
+
+  ```
+  $ git tag v1.4-lw
+  $ git tag
+  v0.1
+  v1.3
+  v1.4
+  v1.4-lw
+  v1.5
+  ```
+
+- 后期打标签
+
+  ```
+  $ git log --pretty=oneline
+  15027957951b64cf874c3557a0f3547bd83b3ff6 Merge branch 'experiment'
+  9fceb02d0ae598e95dc970b74767f19372d61af8 updated rakefile  //在该次提交后打标签
+  964f16d36dfccde844893cac5b347e7b3d44abbc commit the todo
+  8a5cbc430f1a9c3d00faaeffd07798508422908a updated readme
+  ```
+
+  ```
+  $ git tag -a v1.2 9fceb02 //可以是部分校验和
+  ```
+
+- 共享标签
+
+  默认情况下，git push 命令并不会传送标签到远程仓库服务器上，需要显示的推送上去
+
+  ` git push origin [tagname]`
+
+  ```
+  $ git push origin v1.5
+  ```
+
+  如果想要一次性推送很多标签，这将会把所有不在远程仓库服务器上的标签全部传送到那里
+
+  ```
+  $ git push origin --tags
+  ```
+
+ - 删除标签
+
+   删除本地标签` git tag -d <tagname>`
+
+   
 
