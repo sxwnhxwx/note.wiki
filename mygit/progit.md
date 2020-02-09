@@ -507,5 +507,46 @@ $ git commit --amend
 
    删除本地标签` git tag -d <tagname>`
 
-   
+   更新远程库`git push <remote>:refs/tags/<tagname>`
+
+- 检出标签
+
+  ` git checkout <tagname>`
+
+  这会使你的仓库处于“分离 头指针（detacthed HEAD）”状态
+
+  在“分离头指针”状态下，如果你做了某些更改然后提交它们，标签不会发生变化，但你的新提交将不属于任何
+
+  分支，并且将无法访问，除非确切的提交哈希。因此，如果你需要进行更改——比如说你正在修复旧版本的错 
+
+  误——这通常需要创建一个新分支：
+
+  ```
+  $ git checkout -b version2 v2.0.0
+  Switched to a new branch 'version2'
+  ```
+
+##### 2.7 Git 别名
+
+设置别名
+
+```
+$ git config --global alias.co checkout
+$ git config --global alias.br branch
+$ git config --global alias.ci commit
+$ git config --global alias.st status
+```
+
+```
+$ git config --global alias.unstage 'reset HEAD --'  //取消暂存文件
+```
+
+等价于
+
+```
+$ git unstage fileA
+$ git reset HEAD -- fileA
+```
+
+
 
