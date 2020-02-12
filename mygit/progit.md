@@ -552,7 +552,7 @@ $ git reset HEAD -- fileA
 
 ##### 3.1 分支简介
 
-##### 3.2 分支创建
+- 分支创建
 
 ```
 $ git branch testing ///这会在当前所在的提交对象上创建一个指针
@@ -571,9 +571,72 @@ f30ab (HEAD, master, testing) add feature #32 - ability to add new
 
 当前 “master” 和 “testing” 分支均指向校验和以 f30ab 开头的提交对象
 
-##### 3.3 分支切换
+- 分支切换
 
 ```
 $ git checkout testing
 ```
+
+查看分支分叉历史
+
+```
+$ git log --oneline --decorate --graph --all
+* c2b9e (HEAD, master) made other changes
+| * 87ab2 (testing) made a change
+|/
+* f30ab add feature #32 - ability to add new formats to the
+* 34ac2 fixed bug #1328 - stack overflow under certain conditions
+* 98ca9 initial commit of my project
+```
+
+##### 3.2 分支的新建与合并
+
+- 新建分支
+
+```
+$ git checkout -b iss53
+```
+
+等价于
+
+```
+$ git branch iss53
+$ git checkout iss53
+```
+
+当切换分支时，要留意工作目录和暂存区里那些还没有被提交的修改，它可能会和即将检出的分支产生冲突，从而阻止Git切换到该分支。最好的办法是在切换前保持一个干净的状态
+
+也可以通过保存进度（stashing） 和 修补提交（commit amending）来规避这个问题
+
+> 当你切换分支的时候，Git 会重置你的工作目录，使其看起来像回到了你在那个分支上最后一次提交的样子。 Git 会自动添加、删除、修改文件以确保此时你的工作目录和这个分支最后一次提交时的样子一模一样。
+
+当解决问题的分支hotfix验证没问题后，需要将新代码合入到master分支中
+
+先切回到master，再merge
+
+```
+$ git checkout master
+$ git merge hotfix
+Updating f42c576..3a0874c
+Fast-forward
+ index.html | 2 ++
+ 1 file changed, 2 insertions(+)
+```
+
+在合并的时候，你应该注意到了"**快进（fast-forward）**"这个词。 由于当前 master 分支所指向的提交是你当前提交（有关 hotfix 的提交）的直接上游，所以 Git 只是简单的将指针向前移动。 换句话说，当你试图合并两个 分支时，如果顺着一个分支走下去能够到达另一个分支，那么 Git 在合并两者的时候，只会简单的将指针向前推进（指针右移），因为这种情况下的合并操作没有需要解决的分歧——这就叫做 “快进（fast-forward）”。
+
+- 删除分支
+
+```
+$ git branch -d hotfix
+Deleted branch hotfix (3a0874c).
+```
+
+- 分支的合并
+
+  当合并的分支是上下游时，不会有冲突的情况，git直接移动指针
+
+  当不是上下游时，会出现一次三方合并：两个分支的末端和共同祖先进行合并，并创建一个新的提交，称为“一次合并提交”，特点是不止有一个父提交
+
+  ![image-20200212171808601](progit.assets/image-20200212171808601.png)
 
