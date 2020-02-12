@@ -548,5 +548,32 @@ $ git unstage fileA
 $ git reset HEAD -- fileA
 ```
 
+#### 3 Git 分支
 
+##### 3.1 分支简介
+
+##### 3.2 分支创建
+
+```
+$ git branch testing ///这会在当前所在的提交对象上创建一个指针
+```
+
+那么，Git 又是怎么知道当前在哪一个分支上呢？ 也很简单，它有一个名为 HEAD 的特殊指针。 请注意它和许多其它版本控制系统（如 Subversion 或 CVS）里的 HEAD 概念完全不同。 在 Git 中，它是一个指 针，指向当前所在的本地分支（译注：**将 HEAD 想象为当前分支的别名**）。 在本例中，你仍然在 master 分支上。 因为 git branch 命令仅仅 创建 一个新分支，**并不会自动切换到新分支中去**。
+
+使用 git log 命令查看各个分支当前所指的对象
+
+```
+$ git log --oneline --decorate
+f30ab (HEAD, master, testing) add feature #32 - ability to add new
+34ac2 fixed bug #1328 - stack overflow under certain conditions
+98ca9 initial commit of my proj
+```
+
+当前 “master” 和 “testing” 分支均指向校验和以 f30ab 开头的提交对象
+
+##### 3.3 分支切换
+
+```
+$ git checkout testing
+```
 
