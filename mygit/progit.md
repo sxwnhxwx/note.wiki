@@ -201,6 +201,8 @@ $ man git-<verb>
 
   如果所有修改过的文件都需要提交时，再使用这个命令，要不然会将不需要的文件提交上去
 
+  注意，如果是未跟踪文件，则不会自动跟踪
+
  - 移除文件
 
    要从 Git 中移除某个文件，就必须要从已跟踪文件清单中移除（确切地说，是从暂存区域移除），然后提交。
@@ -634,8 +636,98 @@ Deleted branch hotfix (3a0874c).
 
 - 分支的合并
 
+  ```
+$ git merge iss53
+  ```
+
   当合并的分支是上下游时，不会有冲突的情况，git直接移动指针
-
-  当不是上下游时，会出现一次三方合并：两个分支的末端和共同祖先进行合并，并创建一个新的提交，称为“一次合并提交”，特点是不止有一个父提交
-
   
+  当不是上下游时，会出现一次三方合并：两个分支的末端和共同祖先进行合并，并创建一个新的提交，称为“一次合并提交”，特点是不止有一个父提交
+  
+  ![image-20200213111546419](images/progit/image-20200213111546419.png)
+  
+  ![image-20200213110944970](images/progit/image-20200213110944970.png)
+  
+  Git 会自行决定选取哪一个提交作为最优的共同祖先，并以此作为合并的基础；这和更加古老的
+  
+  CVS 系统或者 Subversion （1.5 版本之前）不同，在这些古老的版本管理系统中，用户需要自己选择最佳的合 并基础。 Git 的这个优势使其在合并操作上比其他系统要简单很多。
+
+- 遇到冲突时的分支合并
+
+  ```
+  $ git merge iss53
+  Auto-merging index.html
+  CONFLICT (content): Merge conflict in index.html
+  Automatic merge failed; fix conflicts and then commit the result.
+  ```
+
+  此时 Git 做了合并，但是没有自动地创建一个新的合并提交。 此时为unmerged状态
+
+  ```
+  $ git status
+  On branch master
+  You have unmerged paths.
+    (fix conflicts and run "git commit")
+  Unmerged paths:
+    (use "git add <file>..." to mark resolution)
+    both modified: index.html
+  no changes added to commit (use "git add" and/or "git commit -a")
+  ```
+
+  HEAD代表当前所在分支，iss53代表合进来的分支
+
+  ```
+  <<<<<<< HEAD:index.html
+  <div id="footer">contact : email.support@github.com</div>
+  =======
+  <div id="footer">
+   please contact us at support@github.com
+  </div>
+  >>>>>>> iss53:index.html
+  ```
+
+  删除不需要的内容，留下需要的内容，再用`git add 文件名`将其标记为冲突已解决
+
+##### 3.3 分支管理
+
+列出所有分支
+
+```
+$ git branch
+  iss53
+* master
+  testing
+```
+
+查看每一个分支的最后一次提交
+
+```
+$ git branch -v
+  iss53 93b412c fix javascript issue
+* master 7a98805 Merge branch 'iss53'
+  testing 782fd34 add scott to the author list in the readmes
+```
+
+--merged 与 --no-merged 这两个有用的选项可以过滤这个列表中已经合并或尚未合并到当前分支的分支。
+
+```
+$ git branch --merged  //查看哪些分支已经合并到当前分支
+  iss53
+* master
+```
+
+```
+$ git branch --no-merged
+  testing
+```
+
+此时删除会失败，可以用-D强行删除
+
+```
+$ git branch -d testing
+error: The branch 'testing' is not fully merged.
+If you are sure you want to delete it, run 'git branch -D testing'.
+```
+
+##### 3.4 分支开发工作流
+
